@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/astroicers/athena-tools/schema/athena-tool.schema.json",
+  "title": "Athena tool manifest (athena-tool.toml)",
+  "description": "Schema for athena-tool.toml (ADR-170). Validated at contribution time; the Athena core loader re-checks at operator deploy time (fail-closed-skip). Phase 1 fields only — target_param (scope-target) is Phase 2.",
+  "type": "object",
+  "required": [
+    "manifest_version",
+    "tool_name",
+    "container",
+    "port",
+    "techniques",
+    "description",
+    "phase"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "manifest_version": {
+      "type": "string",
+      "enum": ["1"],
+      "description": "Schema compatibility gate (major). Core skips manifests with an unsupported major."
+    },
+    "tool_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "FastMCP function name; Orient emits this and ACT's anti-hallucination gate matches it."
+    },
+    "container": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Logical container name; the key the operator maps to a URL in Athena config."
+    },
+    "port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "description": "Dev fallback port; production URL is provided by the operator."
+    },
+    "techniques": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$"
+      },
+      "description": "MITRE ATT&CK technique IDs (non-empty; Orient routes on these)."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One-line tool description fed to Orient."
+    },
+    "phase": {
+      "type": "string",
+      "enum": ["observe", "act", "both"]
+    },
+    "os_hint": {
+      "type": "string",
+      "enum": ["linux", "windows", "any"],
+      "default": "any"
+    },
+    "params_hint": {
+      "type": "string",
+      "default": "",
+      "description": "Human hint for the LLM filling params. Phase 1 external tools are targetless."
+    },
+    "sensitive": {
+      "type": "boolean",
+      "default": false,
+      "description": "Catalog-only governance flag (ADR-172 D4): true -> gated/private catalog. The core registry parses but ignores it."
+    }
+  }
+}
