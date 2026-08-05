@@ -1,4 +1,4 @@
-# Example Athena tool manifest (ADR-170).
+# Example Athena tool manifest.
 # Phase 1: external tools are targetless (OSINT / query). A tool needing victim-IP injection
 # (target_param / scope-target) is Phase 2. Validate with schema/athena-tool.schema.json.
 manifest_version = "1"

@@ -19,7 +19,7 @@
 
 > ⚠️ **授權使用限制**：Athena 及其工具僅供你**擁有**或已取得**書面授權**的系統（授權紅隊 / CTF / 靶場 / 學術 / 教育）。嚴禁未經授權使用。使用者自負法律責任。見 [SECURITY.md](SECURITY.md)。
 >
-> 🗺️ **狀態：規劃中（roadmap）。** 資料驅動 registry 與 manifest 機制已定案（Athena ADR-170/172）。
+> 🗺️ **狀態：規劃中（roadmap）。** 資料驅動 registry 與 manifest 機制已定案。
 
 ---
 
@@ -63,6 +63,27 @@ sensitive   = false              # true → 走 gated/私有目錄，不進公�
 
 ---
 
+## Catalog 佈局（多工具容器）
+
+收錄的工具放在 [`catalog/`](catalog/)，**一個容器一個目錄**；容器碼（`Dockerfile` / `server.py`）在容器層，每個 FastMCP `tool_name` 一份 manifest：
+
+```
+catalog/
+└── <container>/                       # 目錄名 == manifest 的 container 欄位
+    ├── Dockerfile
+    ├── server.py
+    ├── <tool_a>.athena-tool.toml
+    └── <tool_b>.athena-tool.toml
+```
+
+哪些容器收進本**公開** catalog，由 [`catalog/allowlist.toml`](catalog/allowlist.toml) 界定（可公開的治理清單）。
+
+operator 部署時把要載入的**容器目錄**（如 `catalog/osint`）逐一列進 Athena 的 `tool_manifest_dirs`（opt-in，一容器一筆），ORIENT 即自動發現該容器的所有工具——**加工具不改核心**。
+
+> ℹ️ 本 catalog 為**公開發布**：社群工具、或核心未內建的工具變體。若某工具名與官方 Athena **已內建**的同名，官方核心會以 builtin 優先、跳過該 manifest（fail-closed + loud log）——此為設計預期；catalog **不是**用來讓官方核心「熱載自己已內建的工具」。
+
+---
+
 ## Build / Test / Run（範例工具）
 
 從範例工具包 `examples/my-tool/` 就能驗 manifest、建容器、本地起服務：
@@ -97,4 +118,4 @@ docker run --rm -p 8080:8080 my-scanner
 
 ## 授權
 
-Apache License 2.0 — 見 [LICENSE](LICENSE)。工具容器內第三方工具（nmap / metasploit …）各自尊重其上游授權。
+Apache License 2.0 — 見 [LICENSE](LICENSE)。工具容器內第三方工具（nmap / nikto / ffuf / dnsutils / whois / gh …）各自尊重其上游授權。
