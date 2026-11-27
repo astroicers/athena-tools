@@ -1,3 +1,5 @@
+> ⚠️ **本 repo 已封存。** athena-tools 已併入 [astroicers/Athena](https://github.com/astroicers/Athena) 的 `tools/` 目錄。後續開發與 issue 請至 Athena repo。
+
 ```
  █████╗ ████████╗██╗  ██╗███████╗███╗   ██╗ █████╗
 ██╔══██╗╚══██╔══╝██║  ██║██╔════╝████╗  ██║██╔══██╗
